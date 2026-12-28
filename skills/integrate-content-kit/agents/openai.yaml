@@ -1,0 +1,4 @@
+interface:
+  display_name: "Integrate Content Kit"
+  short_description: "Connect Content Kit to an existing site and verify post fidelity"
+  default_prompt: "Use $integrate-content-kit to add Word import to my existing CMS."

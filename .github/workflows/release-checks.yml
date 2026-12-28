@@ -1,0 +1,105 @@
+name: Release checks
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VERSION: 1.0.0-rc.2
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build twice from empty output directories
+        run: |
+          python tools/build.py
+          mv dist "$RUNNER_TEMP/first"
+          python tools/build.py
+          diff -qr "$RUNNER_TEMP/first" dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate
+          path: dist/
+          if-no-files-found: error
+
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install jsonschema==4.25.1
+      - run: python -m unittest discover -s tests
+      - run: python tools/build.py
+      - name: Browser regression suite
+        run: |
+          npm install --no-save playwright@1.56.1 axe-core@4.11.0
+          ./node_modules/.bin/playwright install --with-deps chromium
+          node checks/render.cjs
+          for check in core field crud slot browser batch bridge blocks tools access; do
+            node "checks/$check.cjs" dist/desk.html
+          done
+
+  downloads:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /checks/release/
+            /fixtures/*.docx
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify independent checks before opening packages
+        run: |
+          for dir in kit tools web; do test ! -e "$dir"; done
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$VERSION"; fi
+          python checks/release/controls.py
+      - run: |
+          npm install --no-save playwright@1.56.1
+          ./node_modules/.bin/playwright install --with-deps chromium
+      - run: python checks/release/gate.py dist fixtures "$VERSION"
+
+  release-ready:
+    needs: [build, regression, downloads]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every job to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: jq -e 'all(.[]; .result == "success")' <<< "$RESULTS"

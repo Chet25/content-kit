@@ -1,0 +1,23 @@
+{
+    "name": "chet25/content-kit-laravel",
+    "description": "Document drafts and editorial review for Laravel",
+    "type": "library",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.0 || ^13.0",
+        "ext-zip": "*",
+        "ext-fileinfo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chet\\Content\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Chet\\Content\\ContentProvider"
+            ]
+        }
+    }
+}

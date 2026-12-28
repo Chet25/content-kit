@@ -1,0 +1,17 @@
+{
+  "protocol": "1.0",
+  "auth": [
+    "session"
+  ],
+  "capabilities": [
+    "docx",
+    "drafts",
+    "batch"
+  ],
+  "links": {
+    "form": "/content-kit/import",
+    "types": "/content-kit/types",
+    "imports": "/content-kit/imports",
+    "batches": "/content-kit/batches"
+  }
+}

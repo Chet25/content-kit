@@ -1,0 +1,344 @@
+{
+  "release": "1.0.0-rc.2",
+  "components": {
+    "schema": {
+      "spec": "contracts/document.schema.json",
+      "requires": [],
+      "optional": [],
+      "runtime": "any",
+      "status": "preview"
+    },
+    "editor": {
+      "spec": "specs/editor.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [
+        "renderer",
+        "browser-docx"
+      ],
+      "runtime": "browser",
+      "status": "preview"
+    },
+    "renderer": {
+      "spec": "specs/editor.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [],
+      "runtime": "browser",
+      "status": "preview"
+    },
+    "editorjs-bridge": {
+      "spec": "specs/editor.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [],
+      "runtime": "browser",
+      "status": "preview"
+    },
+    "browser-docx": {
+      "spec": "specs/ingestion.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [],
+      "runtime": "browser",
+      "status": "preview"
+    },
+    "browser-import": {
+      "spec": "specs/editor.md",
+      "requires": [
+        "browser-docx",
+        "editor"
+      ],
+      "optional": [
+        "publisher"
+      ],
+      "runtime": "browser",
+      "status": "preview"
+    },
+    "python-docx": {
+      "spec": "specs/ingestion.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [],
+      "runtime": "python",
+      "status": "preview"
+    },
+    "cli": {
+      "spec": "specs/ingestion.md",
+      "requires": [
+        "python-docx"
+      ],
+      "optional": [
+        "publisher"
+      ],
+      "runtime": "python",
+      "status": "preview"
+    },
+    "publisher": {
+      "spec": "specs/publishing.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [
+        "pairing"
+      ],
+      "runtime": "any",
+      "status": "preview"
+    },
+    "pairing": {
+      "spec": "specs/publishing.md",
+      "requires": [
+        "schema"
+      ],
+      "optional": [],
+      "runtime": "any",
+      "status": "preview"
+    },
+    "batch": {
+      "spec": "specs/publishing.md",
+      "requires": [
+        "publisher"
+      ],
+      "optional": [
+        "python-docx"
+      ],
+      "runtime": "host queue and document parser",
+      "status": "preview"
+    },
+    "laravel": {
+      "spec": "specs/publishing.md",
+      "requires": [
+        "publisher"
+      ],
+      "optional": [
+        "batch",
+        "pairing"
+      ],
+      "runtime": "Laravel host",
+      "status": "preview"
+    },
+    "posting-skill": {
+      "spec": "docs/operations.md",
+      "requires": [],
+      "optional": [
+        "publisher",
+        "cli",
+        "browser-import"
+      ],
+      "runtime": "agent or human",
+      "status": "preview"
+    }
+  },
+  "profiles": {
+    "editor-only": {
+      "roots": [
+        "editor",
+        "editorjs-bridge"
+      ],
+      "includes": [
+        "editor",
+        "editorjs-bridge",
+        "schema"
+      ],
+      "excludes": [
+        "renderer",
+        "publisher",
+        "cli",
+        "browser-docx"
+      ],
+      "artifact": "editor-only.zip"
+    },
+    "editor-word": {
+      "roots": [
+        "browser-import",
+        "editorjs-bridge"
+      ],
+      "includes": [
+        "browser-docx",
+        "browser-import",
+        "editor",
+        "editorjs-bridge",
+        "schema"
+      ],
+      "excludes": [
+        "publisher",
+        "python-docx"
+      ],
+      "artifact": "editor-word.zip"
+    },
+    "converter": {
+      "roots": [
+        "cli"
+      ],
+      "includes": [
+        "cli",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [
+        "editor",
+        "publisher"
+      ],
+      "artifact": "converter.zip"
+    },
+    "posting": {
+      "roots": [
+        "posting-skill",
+        "browser-import",
+        "editorjs-bridge"
+      ],
+      "includes": [
+        "browser-docx",
+        "browser-import",
+        "editor",
+        "editorjs-bridge",
+        "posting-skill",
+        "schema"
+      ],
+      "excludes": [
+        "cli",
+        "publisher"
+      ],
+      "artifact": "posting.zip"
+    },
+    "bulk": {
+      "roots": [
+        "batch",
+        "python-docx"
+      ],
+      "includes": [
+        "batch",
+        "publisher",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [
+        "editor",
+        "pairing"
+      ],
+      "artifact": null
+    },
+    "laravel-browser": {
+      "roots": [
+        "laravel",
+        "batch",
+        "python-docx"
+      ],
+      "includes": [
+        "batch",
+        "laravel",
+        "publisher",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [
+        "editor",
+        "pairing"
+      ],
+      "artifact": null
+    },
+    "paired-cli": {
+      "roots": [
+        "cli",
+        "pairing",
+        "publisher"
+      ],
+      "includes": [
+        "cli",
+        "pairing",
+        "publisher",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [
+        "editor"
+      ],
+      "artifact": "paired-cli.zip"
+    },
+    "laravel-adapter": {
+      "roots": [
+        "laravel",
+        "browser-import",
+        "batch",
+        "python-docx",
+        "pairing",
+        "editorjs-bridge"
+      ],
+      "includes": [
+        "batch",
+        "browser-docx",
+        "browser-import",
+        "editor",
+        "editorjs-bridge",
+        "laravel",
+        "pairing",
+        "publisher",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [],
+      "artifact": "laravel-adapter.zip"
+    },
+    "renderer": {
+      "roots": [
+        "renderer"
+      ],
+      "includes": [
+        "renderer",
+        "schema"
+      ],
+      "excludes": [
+        "editor",
+        "python-docx",
+        "publisher"
+      ],
+      "artifact": "renderer.zip"
+    },
+    "editorjs-bridge": {
+      "roots": [
+        "editorjs-bridge"
+      ],
+      "includes": [
+        "editorjs-bridge",
+        "schema"
+      ],
+      "excludes": [
+        "editor",
+        "python-docx",
+        "publisher"
+      ],
+      "artifact": "editorjs-bridge.zip"
+    },
+    "publisher-kit": {
+      "roots": [
+        "browser-import",
+        "cli",
+        "editorjs-bridge",
+        "pairing",
+        "posting-skill",
+        "publisher"
+      ],
+      "includes": [
+        "browser-docx",
+        "browser-import",
+        "cli",
+        "editor",
+        "editorjs-bridge",
+        "pairing",
+        "posting-skill",
+        "publisher",
+        "python-docx",
+        "schema"
+      ],
+      "excludes": [
+        "laravel"
+      ],
+      "artifact": "publisher-kit.zip"
+    }
+  }
+}

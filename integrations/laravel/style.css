@@ -1,0 +1,8 @@
+body{background:#f6f5ee;color:#152e29;font:17px/1.6 system-ui;margin:0}
+main{max-width:44rem;margin:4rem auto;padding:0 5%;overflow-wrap:anywhere}
+h1,h2{font:normal 2.2rem Georgia;margin:1rem 0}h1{font-size:3rem}
+article,form{padding:1.4rem;background:white;border-radius:12px;margin:1rem 0}
+form form,article form{padding:0}a,summary,small{color:#086553}
+textarea,input{box-sizing:border-box;width:100%;padding:1rem;border:1px solid #bccdc5;border-radius:6px;margin:.5rem 0 1rem}
+button{background:#135746;color:white;border:0;font:inherit;padding:.55rem 1rem;border-radius:6px;cursor:pointer}
+summary{cursor:pointer}pre{white-space:pre-wrap}[role=alert]{color:#9a3212}

@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "title": "Repair café",
+  "blocks": [
+    {
+      "id": "b1",
+      "type": "heading",
+      "data": {
+        "level": 2,
+        "runs": [
+          {
+            "text": "Bring a broken chair"
+          }
+        ]
+      }
+    },
+    {
+      "id": "b2",
+      "type": "paragraph",
+      "data": {
+        "runs": [
+          {
+            "text": "Saturday",
+            "marks": [
+              "bold"
+            ]
+          },
+          {
+            "text": " at 10."
+          }
+        ]
+      }
+    },
+    {
+      "id": "b3",
+      "type": "image",
+      "data": {
+        "assetId": "pic",
+        "caption": []
+      }
+    },
+    {
+      "id": "b4",
+      "type": "custom.venue",
+      "data": {
+        "name": "Library"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "id": "pic",
+      "path": "assets/431ced6916a2a21a156e38701afe55bbd7f88969fbbfc56d7fe099d47f265460.png",
+      "mime": "image/png",
+      "alt": "Single pixel test fixture"
+    }
+  ],
+  "meta": {}
+}

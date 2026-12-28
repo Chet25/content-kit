@@ -1,0 +1,37 @@
+{
+  "version": "2.31.7",
+  "blocks": [
+    {
+      "id": "q",
+      "type": "quote",
+      "data": {
+        "text": "A <i>small</i> detail.",
+        "caption": "Editor",
+        "alignment": "center"
+      }
+    },
+    {
+      "id": "s",
+      "type": "code",
+      "data": {
+        "code": "if (x < 2) {\n  show('<b>');\n}"
+      }
+    },
+    {
+      "id": "c",
+      "type": "checklist",
+      "data": {
+        "items": [
+          {
+            "text": "Review",
+            "checked": false
+          },
+          {
+            "text": "Check images",
+            "checked": true
+          }
+        ]
+      }
+    }
+  ]
+}
