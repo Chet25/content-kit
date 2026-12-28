@@ -12,4 +12,4 @@ Proposed defaults for review, pending implementation evidence.
 
 ## Review before release
 
-The proposed archive limits and orphan grace periods are configurable pilot defaults. Validate them against real, authorized samples before enabling production imports. Retention of originals, access to hidden text, publishing approval, and handling of sensitive EXIF require host-specific decisions. Keep hidden text and comments out of visible content. Treat warnings about material loss as blocking until reviewed. Select a distribution license before public release.
+The proposed archive limits and orphan grace periods are configurable pilot defaults. Validate them against real, authorized samples before enabling production imports. Retention of originals, access to hidden text, publishing approval, and handling of sensitive EXIF require host-specific decisions. Keep hidden text and comments out of visible content. Treat warnings about material loss as blocking until reviewed. Distribute Content Kit with the [MIT License](../LICENSE).

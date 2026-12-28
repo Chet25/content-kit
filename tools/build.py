@@ -1,4 +1,4 @@
-"""Build private preview bundles locally from the reviewed checkout."""
+"""Build release bundles locally from the reviewed checkout."""
 
 import hashlib
 import json
@@ -158,6 +158,15 @@ def build(dest):
         "Open desk.html in Chromium and try fixtures/image-inline.docx. No setup is needed for offline use. For an agent, keep this folder together and point it to skills/post-content/SKILL.md. If Python is available, see docs/converter.md. For a configured website see docs/device.md. Stop at a local bundle without site authorization.",
         sorted(set(packages["posting"][1] + packages["paired-cli"][1])),
     )
+    # Standalone browser downloads must retain the notice outside the ZIPs.
+    license_text = (ROOT / "LICENSE").read_text(encoding="utf8").encode()
+    banner = b"/*!\n" + license_text + b"*/\n"
+    standalone = {
+        "desk.html": page() + b"\n<!--\n" + license_text + b"-->\n",
+        "content-kit.js": banner + slot(),
+        "content-core.js": banner + core_script(),
+        "content-core.d.ts": banner + (ROOT / "web/content-core.d.ts").read_bytes(),
+    }
     for name, (intro, patterns) in packages.items():
         files = {
             p.relative_to(ROOT).as_posix(): p.read_bytes()
@@ -183,15 +192,14 @@ def build(dest):
             "posting",
             "publisher-kit",
         ):
-            files["desk.html"] = page(name != "editor-only")
+            files["desk.html"] = page(False) if name == "editor-only" else standalone["desk.html"]
         if name == "editor-word":
-            files["content-kit.js"] = slot()
-            files["content-core.js"] = core_script()
-            files["content-core.d.ts"] = (ROOT / "web/content-core.d.ts").read_bytes()
+            files.update(standalone)
         if name == "publisher-kit":
             files["tools/verify.py"] = (ROOT / "tools/verify.py").read_bytes()
+        files["LICENSE"] = license_text
         files["START-HERE.md"] = (
-            f"# {name} - local preview\n\n"
+            f"# {name} - {registry['release']}\n\n"
             + intro
             + "\n\nUse trusted documents. Keep original files and verify results before publishing. Remove the extracted folder to remove standalone tools. Keep saved bundles separately. The Laravel adapter also requires host rollback steps.\n"
         ).encode()
@@ -222,10 +230,8 @@ def build(dest):
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
                 z.writestr(info, data, compress_type=zipfile.ZIP_STORED)
-    (dest / "desk.html").write_bytes(page())
-    (dest / "content-kit.js").write_bytes(slot())
-    (dest / "content-core.js").write_bytes(core_script())
-    (dest / "content-core.d.ts").write_bytes((ROOT / "web/content-core.d.ts").read_bytes())
+    for filename, content in standalone.items():
+        (dest / filename).write_bytes(content)
     (dest / "SHA256SUMS").write_text(
         "".join(
             digest(p.read_bytes()) + "  " + p.name + "\n"

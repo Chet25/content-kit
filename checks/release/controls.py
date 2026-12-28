@@ -11,9 +11,11 @@ from gate import check_archive, check_article
 class Controls(unittest.TestCase):
     def test_resealed_archive(self):
         # Recompute all inner checksums so a checksum-only test would pass.
-        for change in ("valid", "missing", "extra", "unsafe", "stale", "tampered"):
+        for change in ("valid", "unlicensed", "missing", "extra", "unsafe", "stale", "tampered"):
             with self.subTest(change=change):
                 files = dict.fromkeys(["AGENTS.md", "START-HERE.md", "web/renderer.js"], b"ok")
+                if change != "unlicensed":
+                    files["LICENSE"] = b"sample license"
                 if change == "missing":
                     del files["web/renderer.js"]
                 if change == "unsafe":

@@ -52,8 +52,9 @@ class BundleTests(unittest.TestCase):
                         self.assertEqual(item.compress_type, zipfile.ZIP_STORED)
                         self.assertEqual(item.create_system, 3)
                     header = bundle.read("START-HERE.md").decode().splitlines()[0]
-                    self.assertEqual(header, f"# {name} - local preview")
                     manifest = json.loads(bundle.read("bundle.json"))
+                    self.assertEqual(header, f"# {name} - {manifest['version']}")
+                    self.assertEqual(bundle.read("LICENSE"), Path("LICENSE").read_text(encoding="utf8").encode())
                     self.assertIn("START-HERE.md", manifest["files"])
                     self.assertEqual(manifest["contracts"]["document"], "1.0")
                     self.assertEqual(

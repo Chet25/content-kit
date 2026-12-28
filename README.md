@@ -4,6 +4,10 @@ Convert existing Word articles into reviewable blocks and image bundles. Use the
 
 ![Document desk example](desk-preview.png)
 
+## Downloads
+
+[Get the RC2 pre-release](https://github.com/Chet25/content-kit/releases/tag/v1.0.0-rc.2) and verify your download against **SHA256SUMS**. Choose **publisher-kit.zip** for offline editing, **editor-word.zip** for an existing site or **converter.zip** for Python.
+
 ## Updating an existing site
 
 Extract **editor-word.zip** and choose the smallest integration for your existing site.
@@ -86,4 +90,8 @@ The planner only checks declared component IDs. Verify bundle.json file digests 
 
 [Document schema](contracts/document.schema.json) · [Decisions](docs/decisions.md) · [Roadmap](engineering/roadmap.md)
 
-The specs describe target behaviour, including unfinished features. Read the verification record for implemented coverage. Full Editor.js tool parity, sustained production queue benchmarks, live CMS adapters beyond the session example, production security review and cross-browser accessibility certification remain open. No public license or release has been selected.
+The specs describe target behaviour, including unfinished features. Read the verification record for implemented coverage. Full Editor.js tool parity, sustained production queue benchmarks, live CMS adapters beyond the session example, production security review and cross-browser accessibility certification remain open.
+
+## License
+
+Content Kit is available under the [MIT License](LICENSE). Copyright (c) 2026 Chet25.

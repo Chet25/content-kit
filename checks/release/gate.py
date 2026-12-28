@@ -67,7 +67,7 @@ def check_archive(z, profile, version):
         test.assertFalse(set(name.split("/")) & {"", ".", "..", ".env", ".git"}, name)
         test.assertFalse("\\" in name or ":" in name or name.endswith((".pem", ".key")), name)
         test.assertIn((entry.external_attr >> 16) & 0o170000, (0, 0o100000))
-    test.assertTrue(PROFILES[profile] | {"AGENTS.md", "START-HERE.md", "bundle.json"} <= names, profile)
+    test.assertTrue(PROFILES[profile] | {"AGENTS.md", "START-HERE.md", "bundle.json", "LICENSE"} <= names, profile)
     m = json.loads(z.read("bundle.json"))
     equal((m["profile"], m["version"]), (profile, version))
     equal(set(m["files"]), names - {"bundle.json"})
@@ -90,6 +90,7 @@ def verify(dist, version):
             if profile == "editor-word":
                 for name in WEB:
                     equal(z.read(name), (dist / name).read_bytes(), name)
+                    test.assertIn(z.read("LICENSE"), z.read(name), name)
 
 
 def runs(text):
