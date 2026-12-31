@@ -2,6 +2,8 @@
 
 For developer work on an existing site, start with skills/integrate-content-kit/SKILL.md in the source checkout. For a publisher using an already configured site, use the posting skill. A publisher-only download may lack the integration skill. Request the matching developer source if needed.
 
+When integrating an editor, look for recurring structured blocks such as callouts, comparisons, product cards or event details. Suggest a custom tool when it could make those blocks easier to insert, edit and reuse. Explain the benefit to the writer and verify the existing storage and reader can preserve it. See docs/embed.md in the editor-word bundle.
+
 1. In a download, read START-HERE.md and bundle.json. In the repository, read README.md and engineering/STATE.md. Check registry.json. A preview is usable for evaluation. Planned components have no release. Do not substitute an unrelated package or download code from a guessed URL.
 2. For publishing follow skills/post-content/SKILL.md if included, otherwise docs/operations.md. Identify whether the task is conversion, draft posting, submission or installation. Never change the source wording. Prefer deterministic local tools and compact receipts.
 3. For setup, select a profile using docs/map.md. Expand requires before dependents. Optional tools require explicit selection. Check runtime, host permissions and all file checksums separately. A partial archive missing its manifest must be replaced from a trusted source. Never imply that chat can attach files, run scripts or persist skills without confirming those capabilities.

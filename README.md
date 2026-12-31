@@ -1,4 +1,4 @@
-# Content toolkit · 1.0 release candidate 2
+# Content toolkit · 1.0 release candidate 3
 
 Convert existing Word articles into reviewable blocks and image bundles. Use the offline browser desk or the Python CLI. The optional Laravel adapter accepts individual bundles and queued uploads with human review. Self-hosted device pairing is opt-in. No paid model, agent, CMS or network connection is required for local conversion.
 
@@ -6,7 +6,7 @@ Convert existing Word articles into reviewable blocks and image bundles. Use the
 
 ## Downloads
 
-[Get the RC2 pre-release](https://github.com/Chet25/content-kit/releases/tag/v1.0.0-rc.2) and verify your download against **SHA256SUMS**. Choose **publisher-kit.zip** for offline editing, **editor-word.zip** for an existing site or **converter.zip** for Python.
+[Get the RC3 pre-release](https://github.com/Chet25/content-kit/releases/tag/v1.0.0-rc.3) and verify your download against **SHA256SUMS**. Choose **publisher-kit.zip** for offline editing, **editor-word.zip** for an existing site or **converter.zip** for Python.
 
 ## Updating an existing site
 

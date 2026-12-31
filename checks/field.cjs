@@ -164,6 +164,53 @@ const { chromium } = require("playwright"),
       await page.evaluate(() => saves[5].body),
       /alt="edit during upload"/,
     );
+    await page.evaluate(async () => {
+      editor.destroy();
+      document.querySelector("#body").value = "";
+      window.tools = {
+        "custom.venue": {
+          label: "Venue",
+          create: () => ({ name: "Paris", dataVersion: 2 }),
+          validate: (d) => typeof d.name === "string" && d.dataVersion === 2,
+          toText: (d) => d.name,
+          render(d, { commit }) {
+            const button = document.createElement("button");
+            button.textContent = d.name;
+            button.onclick = () => commit({ ...d, name: '<venue>"&' });
+            return button;
+          },
+        },
+      };
+      window.editor = ContentKit.mount("#body", { format: "html", tools });
+      await editor.ready;
+    });
+    await frame.locator("#blocks p").press("/");
+    await frame.locator("#filter").fill("Ven");
+    await frame.locator('[data-action="custom.venue"]').click();
+    await frame.getByText("Paris", { exact: true }).click();
+    await save();
+    const markup = await page.evaluate(() => saves.at(-1).body);
+    assert.match(markup, /data-ck-tool="custom.venue"/);
+    assert.ok(!markup.includes("<venue>"));
+    const block = await page.evaluate(async () => {
+      editor.destroy();
+      window.editor = ContentKit.mount("#body", { format: "html", tools });
+      await editor.ready;
+      return editor.getValue().document.blocks[0];
+    });
+    assert.equal(block.type, "custom.venue");
+    assert.deepEqual(block.data, { name: '<venue>"&', dataVersion: 2 });
+    await assert.rejects(
+      page.evaluate((html) => ContentKit.fromHTML(html), markup),
+      /Unsupported HTML block/,
+    );
+    await assert.rejects(
+      page.evaluate(
+        (html) => ContentKit.fromHTML(html, { tools }),
+        markup.replace("dataVersion&quot;:2", "dataVersion&quot;:3"),
+      ),
+      /Invalid or unvalidated/,
+    );
     assert.deepEqual(requests, []);
     assert.deepEqual(errors, []);
     console.log(

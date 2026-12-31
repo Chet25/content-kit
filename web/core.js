@@ -140,7 +140,31 @@ const ContentCore = (() => {
     requireValue(rows.length, "Empty table");
     return rows;
   }
-  async function fromHTML(html, { readAsset, signal } = {}) {
+  // Only host-registered codecs may interpret article data. Never mount saved markup.
+  function customTool(tools, type, data) {
+    requireValue(
+      /^custom\.[a-zA-Z0-9._-]+$/.test(type) &&
+        ![
+          "custom.quote",
+          "custom.code",
+          "custom.divider",
+          "custom.checklist",
+        ].includes(type) &&
+        Object.hasOwn(tools, type),
+      "Unsupported HTML block " + type,
+    );
+    const tool = tools[type];
+    requireValue(
+      data &&
+        typeof data === "object" &&
+        !Array.isArray(data) &&
+        typeof tool.validate === "function" &&
+        tool.validate(structuredClone(data)) === true,
+      "Invalid or unvalidated data for " + type,
+    );
+    return tool;
+  }
+  async function fromHTML(html, { readAsset, signal, tools = {} } = {}) {
     requireValue(
       typeof html === "string" && html.length <= 5000000,
       "Expected HTML up to 5 million characters",
@@ -169,6 +193,18 @@ const ContentCore = (() => {
       for (const el of parts) {
         const tag = el.localName;
         requireValue(el.nodeType === 1, "Mixed or unsupported markup");
+        if (tag === "div" && el.hasAttribute("data-ck-tool")) {
+          attrs(el, ["data-ck-tool", "data-ck-data"]);
+          requireValue(
+            [...el.childNodes].every((n) => n.nodeType === 3),
+            "Expected plain fallback text",
+          );
+          const type = el.getAttribute("data-ck-tool");
+          const data = JSON.parse(el.getAttribute("data-ck-data"));
+          customTool(tools, type, data);
+          add(type, data);
+          continue;
+        }
         if (tag === "img" || tag === "figure") {
           if (tag === "figure") attrs(el);
           const [img, cap, ...other] = tag === "figure" ? children(el) : [el];
@@ -266,7 +302,7 @@ const ContentCore = (() => {
       sources,
     };
   }
-  function toHTML(doc, { resolveAsset } = {}) {
+  function toHTML(doc, { resolveAsset, tools = {} } = {}) {
     const escape = (s) =>
       String(s)
         .replaceAll("&", "&amp;")
@@ -328,7 +364,7 @@ const ContentCore = (() => {
     requireValue(doc?.version === "1.0", "Expected document 1.0");
     return doc.blocks
       .map(({ type, data: d }) => {
-        if (type.startsWith("custom."))
+        if (["custom.quote", "custom.code", "custom.divider"].includes(type))
           requireValue(d.dataVersion === 1, "Unsupported tool version");
         switch (type) {
           case "paragraph":
@@ -384,8 +420,13 @@ const ContentCore = (() => {
               "</figure>"
             );
           }
-          default:
-            throw Error("Unsupported HTML block " + type);
+          default: {
+            const json = JSON.stringify(d);
+            const data = JSON.parse(json);
+            const tool = customTool(tools, type, data);
+            const text = tool.toText?.(data) ?? tool.label ?? type.slice(7);
+            return `<div data-ck-tool="${escape(type)}" data-ck-data="${escape(json)}">${escape(text)}</div>`;
+          }
         }
       })
       .join("");

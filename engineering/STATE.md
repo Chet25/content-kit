@@ -1,3 +1,7 @@
+# 1.0.0-rc.3 handoff
+
+Registered tools with a create function now appear in the insertion menu. HTML fields require a validator. See docs/embed.md for the storage format and sanitizer requirements. The earlier converter rejected custom venue data as an unsupported tool version. checks/field.cjs now exercises insertion, editing, native form submission, reopening, missing registrations and invalid data in Chromium.
+
 # 1.0.0-rc.2 handoff
 
 The HTML field and browser core are in editor-word.zip. Checks in checks/field.cjs, checks/crud.cjs and checks/core.cjs exercise native form behavior, an ephemeral loopback HTTP test host and both converters against the five synthetic fixtures. The field test initially rejected a textarea, then caught unacknowledged warnings passing submit. The core test initially reported three differences across two fixtures. The Word reader now handles inherited formatting and the Python converter preserves structural empty cells without reporting a dropped paragraph. The early local DevByChetan trials were removed after testing. The HTTP test uses an in-memory record with fixed expected content, not a deployed CMS. No real-team speed or loss rate has been measured. See engineering/crud-pilot.md in the source tree.

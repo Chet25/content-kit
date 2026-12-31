@@ -104,3 +104,36 @@ This smoke test edits in memory. Connect the host's save action before enabling 
 - `bodyOnly` hides the title field. `theme: "dark"` fits dark admin screens. Use `exclude: ["h1","h5","h6","align","attribution"]` to hide selected menu actions and empty quote attribution. This is a UI convenience. Validate the document independently.
 - Supply trusted custom renderers via `tools: {"custom.example": plugin}`. See docs/browser.md. Never execute tools supplied in article data. The iframe isolates styles and is same-origin with the host. It provides no security boundary for untrusted code.
 - Use the developer skill in skills/integrate-content-kit and its scenario guide for CMS, legacy data and rollback decisions. A service that exposes only a write API can accept mapped drafts from an external importer. With neither an extension point nor a supported write API, use its documented manual import flow. Verify conversion losses on that service.
+
+## Custom blocks in a form
+
+For repeated content such as a venue, give writers a named insertion menu entry and a dedicated editor. The same tool object works in document mode and with ContentRenderer.render(documentValue, { tools }). The standalone renderer calls render with readOnly set to true. Existing renderer functions still work.
+
+```js
+const tools = {
+  "custom.venue": {
+    label: "Venue",
+    create: () => ({ dataVersion: 1, name: "New venue" }),
+    validate: d => d?.dataVersion === 1 && typeof d.name === "string" &&
+      d.name.length <= 120,
+    toText: d => d.name,
+    render(d, { readOnly, commit }) {
+      if (readOnly) return document.createTextNode(d.name)
+      const input = document.createElement("input")
+      input.setAttribute("aria-label", "Venue")
+      input.maxLength = 120
+      input.value = d.name
+      input.onchange = () => commit({ ...d, name: input.value })
+      return input
+    }
+  }
+}
+const editor = ContentKit.mount("#body", { format: "html", tools })
+await editor.ready
+```
+
+Use synchronous callbacks and JSON object data. The plus and slash menus list tools with create(). Set exclude to ["custom.venue"] to hide insertion while keeping saved venues readable. Reserve custom.quote, custom.code, custom.divider and custom.checklist for built-ins. Each host tool owns its version checks. In TypeScript, extend ContentCore.BlockData through declaration merging for your block type.
+
+HTML mode requires validate() returning true. Pass the same tools map to ContentCore.fromHTML and ContentCore.toHTML when calling them directly. The saved div carries data-ck-tool and data-ck-data (escaped JSON). Its visible content is escaped plain text from toText(), falling back to the label or type name. Use the reader renderer for richer presentation. The JSON is authoritative. Store only public content in those attributes.
+
+Verify that the CMS sanitizer preserves the div and both attributes through a complete save and reopen. If it strips metadata, use a native mapping or document storage. Missing tools or invalid data reject import so the original textarea remains available. Revalidate on the server and use trusted renderers only.

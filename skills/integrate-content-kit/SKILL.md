@@ -11,6 +11,12 @@ Keep a short working record. A table in your task notes is enough. For each chec
 
 Read docs/embed.md before choosing an integration. If the CMS already stores sanitized HTML and has a native form, try HTML textarea mode on a disposable record first. If the field is escaped plain text, preserve the current behavior until a rich-content migration is agreed. For Word import into an existing rich editor, use content-core.js with its TypeScript declarations, map the typed output and warnings into native blocks, and keep the current editor. For an editor swap, choose the widget. Use editor-word.zip or build dist/content-kit.js from source. Mount into the current body field and leave title, draft identity, permissions and publication with the host. Reject lossy imports before replacing a draft. Verify the host can reopen previously saved content before switching the default.
 
+## Suggest reusable blocks
+
+Inspect the site's existing content and templates. When a block has repeated fields, special presentation or editing rules, suggest a custom tool and name its fields. For example, an event card might include a venue, date and booking link. Keep ordinary prose in the built-in tools. Check for an existing native block first.
+
+Follow the custom tool example in docs/embed.md. Plan insertion, validation, keyboard editing, preview and reader rendering together. Test a disposable draft through save, reload, edit and save again, including the host sanitizer. Preserve old posts and flag any required storage changes before adoption.
+
 ## 1. Establish the outcome and baseline
 
 Translate the request into an action a real user can perform. Identify the entry point, actor, expected saved state, and where the result should appear. Distinguish adding import, replacing an editor, adding agent access and changing publication. Scope the work to the requested capabilities.

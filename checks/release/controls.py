@@ -21,7 +21,7 @@ class Controls(unittest.TestCase):
                 if change == "unsafe":
                     files["../outside"] = b"data"
                 manifest = {
-                    "profile": "renderer", "version": "old" if change == "stale" else "1.0.0-rc.2",
+                    "profile": "renderer", "version": "old" if change == "stale" else "1.0.0-rc.3",
                     "files": {k: sha256(v).hexdigest() for k, v in files.items()},
                     "bytes": {k: len(v) for k, v in files.items()},
                 }
@@ -36,10 +36,10 @@ class Controls(unittest.TestCase):
                         z.writestr(name, data)
                 with ZipFile(buf) as z:
                     if change == "valid":
-                        check_archive(z, "renderer", "1.0.0-rc.2")
+                        check_archive(z, "renderer", "1.0.0-rc.3")
                     else:
                         with self.assertRaises(AssertionError):
-                            check_archive(z, "renderer", "1.0.0-rc.2")
+                            check_archive(z, "renderer", "1.0.0-rc.3")
 
     def test_silent_truncation(self):
         blocks = [{"type": "paragraph", "data": {"runs": [{"text": " ".join(

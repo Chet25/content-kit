@@ -315,7 +315,11 @@ function openTools(i, mode, anchor) {
   ];
   const actions =
     mode === "add"
-      ? tools.slice()
+      ? tools.concat(
+          [...plugins]
+            .filter(([, plugin]) => plugin.create)
+            .map(([type, plugin]) => [type, plugin.label || type.slice(7)]),
+        )
       : simple(b)
         ? mode === "convert"
           ? conversions
@@ -352,6 +356,30 @@ function openTools(i, mode, anchor) {
     hidePopups();
     if (key === "image") {
       $("#picture").click();
+      return;
+    }
+    if (mode === "add" && plugins.has(key)) {
+      const plugin = plugins.get(key);
+      try {
+        const initial = plugin.create();
+        if (initial?.then) throw Error("Expected synchronous block data");
+        const data = JSON.parse(JSON.stringify(initial));
+        if (
+          !data ||
+          typeof data !== "object" ||
+          Array.isArray(data) ||
+          (plugin.validate && !plugin.validate(structuredClone(data)))
+        )
+          throw Error("Invalid initial data");
+        const block = { id: crypto.randomUUID(), type: key, data };
+        change(() => {
+          if (b.type === "paragraph" && !b.data.runs.length) blocks[i] = block;
+          else blocks.splice(++state.active, 0, block);
+        });
+        focusBlock();
+      } catch (error) {
+        status("Cannot insert block. " + error.message, "error");
+      }
       return;
     }
     change(() => {
@@ -429,7 +457,7 @@ function openTools(i, mode, anchor) {
         glyph(
           { column: "table", row: "table", toggle: "bullet", align: "text" }[
             key
-          ] || key,
+          ] || (plugins.has(key) ? "new" : key),
         ),
         node("span", label),
       );

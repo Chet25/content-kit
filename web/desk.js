@@ -131,7 +131,7 @@ function valid(doc) {
   }
 }
 
-function history() {
+function updateHistoryButtons() {
   $("#undo").disabled = state.preview || !state.undo.length;
   $("#redo").disabled = state.preview || !state.redo.length;
 }
@@ -153,7 +153,9 @@ function focusBlock(location) {
   if (!row) return;
   const target =
     row.querySelectorAll("[contenteditable]")[location?.field ?? 0] ||
-    row.querySelector("textarea") ||
+    row.querySelector(
+      "textarea, input:not(:disabled), select:not(:disabled)",
+    ) ||
     row.querySelector("button:not(:disabled)");
   if (!target) return;
   target.focus();
@@ -197,7 +199,7 @@ function record(location) {
   state.redo = [];
   state.dirty = true;
   status("Unsaved changes");
-  history();
+  updateHistoryButtons();
 }
 function restore(from, to) {
   if (state.preview || !from.length) return;
@@ -484,7 +486,18 @@ window.ContentDesk = Object.freeze({
   register(type, plugin) {
     if (
       !/^custom\.[a-z0-9._-]+$/i.test(type) ||
+      [
+        "custom.quote",
+        "custom.code",
+        "custom.divider",
+        "custom.checklist",
+      ].includes(type) ||
       plugins.has(type) ||
+      !plugin ||
+      (plugin.create !== undefined && typeof plugin.create !== "function") ||
+      (plugin.validate !== undefined &&
+        typeof plugin.validate !== "function") ||
+      (plugin.label !== undefined && typeof plugin.label !== "string") ||
       typeof plugin.render !== "function"
     )
       throw Error("Invalid or duplicate tool");
@@ -689,7 +702,7 @@ function render() {
     $("#blocks").append(row);
   });
   choose(Math.min(state.active, doc.blocks.length - 1));
-  history();
+  updateHistoryButtons();
   const warnings = new Map();
   function warn(key) {
     warnings.set(key, (warnings.get(key) || 0) + 1);

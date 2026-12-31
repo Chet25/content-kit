@@ -64,7 +64,14 @@ declare namespace ContentCore {
     document: Article;
     files: Map<string, Uint8Array>;
   }
+  interface HTMLTool<T = Record<string, unknown>> {
+    label?: string;
+    validate(data: unknown): boolean;
+    toText?(data: T): string;
+  }
+  type HTMLTools = Record<`custom.${string}`, HTMLTool>;
   interface ReadOptions {
+    tools?: HTMLTools;
     signal?: AbortSignal;
     readAsset?: (
       src: string,
@@ -78,6 +85,9 @@ declare namespace ContentCore {
   ): Promise<Value & { sources: Map<string, string> }>;
   function toHTML(
     doc: Article,
-    options?: { resolveAsset?: (asset: Asset) => string | undefined },
+    options?: {
+      tools?: HTMLTools;
+      resolveAsset?: (asset: Asset) => string | undefined;
+    },
   ): string;
 }

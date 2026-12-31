@@ -25,6 +25,9 @@ The multi-file version in web/ loads scripts in order. Trusted host code may use
 
 ```js
 window.ContentDesk.register('custom.venue', {
+  label: 'Venue',
+  create: () => ({ name: 'New venue' }),
+  toText: data => data.name,
   validate: data => typeof data.name === 'string',
   render(data) {
     const place = document.createElement('strong')
@@ -33,5 +36,7 @@ window.ContentDesk.register('custom.venue', {
   }
 })
 ```
+
+Supply a synchronous create() factory to appear in the plus and slash menus. Omit create for display-only registrations. Use the full custom type in exclude. For an editable example and HTML storage, see docs/embed.md in editor-word.
 
 The Laravel preview supports the built-in divider only among custom tools. Additional tools need matching host validation and rendering.

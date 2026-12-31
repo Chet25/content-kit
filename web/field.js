@@ -49,7 +49,7 @@ function mountField(field, options) {
       )
     )
       return "";
-    return ContentCore.toHTML(doc, { resolveAsset });
+    return ContentCore.toHTML(doc, { resolveAsset, tools: options.tools });
   }
   function requireReview() {
     if (!review.hidden && !ack.checked)
@@ -200,6 +200,7 @@ function mountField(field, options) {
     wrapper.inert = true;
     try {
       const value = await ContentCore.fromHTML(field.value, {
+        tools: options.tools,
         readAsset: options.readAsset,
         signal,
       });
@@ -223,6 +224,7 @@ function mountField(field, options) {
     try {
       const original = field.value;
       const value = await ContentCore.fromHTML(original, {
+        tools: options.tools,
         readAsset: options.readAsset,
         signal,
       });
@@ -251,9 +253,18 @@ function mountField(field, options) {
         value,
         bodyOnly: true,
         confirmReplace: !!original || !!options.confirmReplace,
-        exclude: [...(options.exclude || []), "checklist"],
+        exclude: [
+          ...(options.exclude || []),
+          "checklist",
+          ...Object.keys(options.tools || {}).filter(
+            (type) => !options.tools[type].validate,
+          ),
+        ],
         beforeImport: async (v) => {
-          ContentCore.toHTML(v.document, { resolveAsset: () => "/pending" });
+          ContentCore.toHTML(v.document, {
+            resolveAsset: () => "/pending",
+            tools: options.tools,
+          });
           if (
             v.document.blocks.some((b) => b.type === "image") &&
             typeof options.upload !== "function"

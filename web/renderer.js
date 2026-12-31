@@ -123,7 +123,14 @@ window.ContentRenderer = Object.freeze({
         default: {
           if (type.startsWith("custom.") && Object.hasOwn(tools, type)) {
             try {
-              const rendered = tools[type](structuredClone(d));
+              const tool = tools[type];
+              const data = structuredClone(d);
+              if (tool.validate && !tool.validate(data))
+                throw Error("Invalid data");
+              const rendered =
+                typeof tool === "function"
+                  ? tool(data)
+                  : tool.render(data, { readOnly: true });
               if (rendered instanceof Node) {
                 root.append(rendered);
                 break;

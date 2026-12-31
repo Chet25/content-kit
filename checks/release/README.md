@@ -18,7 +18,7 @@ python tools/build.py
 npm install --no-save playwright@1.56.1
 ./node_modules/.bin/playwright install chromium
 python checks/release/controls.py
-python checks/release/gate.py dist fixtures 1.0.0-rc.2
+python checks/release/gate.py dist fixtures 1.0.0-rc.3
 ```
 
 The version is an independent expectation. Update the workflow's VERSION and
